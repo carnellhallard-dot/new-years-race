@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hoo's Winning? Quiz Scoreboard</title>
+  <style>
+    :root {
+      --bg1: #24143d;
+      --bg2: #5c2e86;
+      --card: rgba(255,255,255,0.14);
+      --card2: rgba(255,255,255,0.1);
+      --border: rgba(255,255,255,0.24);
+      --text: #fff8fe;
+      --gold: #ffd76e;
+      --accent: #ff92d0;
+      --green: #9ff0c5;
+      --shadow: 0 12px 28px rgba(0,0,0,0.28);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 20%, rgba(255,255,255,.14), transparent 20%),
+        radial-gradient(circle at 85% 15%, rgba(255,214,102,.16), transparent 18%),
+        radial-gradient(circle at 70% 80%, rgba(255,146,208,.14), transparent 20%),
+        linear-gradient(180deg, var(--bg2), var(--bg1));
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1300px; margin: 0 auto; padding: 20px; }
+    h1 { margin: 0 0 6px; font-size: clamp(2rem,4vw,3.2rem); }
+    .subtitle { opacity: 0.92; margin-bottom: 18px; }
+    .grid { display: grid; grid-template-columns: 370px 1fr; gap: 18px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+    .panel h2 { margin-top: 0; font-size: 1.35rem; }
+    .team-card {
+      background: var(--card2);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .team-top {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+    .icon-box {
+      height: 74px;
+      width: 74px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.3rem;
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+    label {
+      display: block;
+      font-size: 0.88rem;
+      margin-bottom: 4px;
+      opacity: 0.95;
+    }
+    input, select, button {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.92);
+      color: #261833;
+      padding: 10px 12px;
+      font-size: 1rem;
+    }
+    select { cursor: pointer; }
+    button {
+      background: linear-gradient(180deg, #ffe7a6, #ffd76e);
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    button.secondary {
+      background: rgba(255,255,255,0.92);
+    }
+    .button-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .button-row.single { grid-template-columns: 1fr; }
+    .content-panel { display: grid; gap: 18px; }
+    .summary-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .summary {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .summary .big { font-size: 2rem; font-weight: bold; margin-top: 6px; }
+    .leaderboard { display: grid; gap: 12px; }
+    .leader-row {
+      display: grid;
+      grid-template-columns: 48px 72px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 18px;
+      padding: 12px;
+    }
+    .rank {
+      font-size: 1.4rem;
+      font-weight: bold;
+      text-align: center;
+    }
+    .leader-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+    .points {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 18px;
+    }
+    thead th {
+      background: rgba(255,255,255,0.16);
+      padding: 12px 10px;
+      text-align: left;
+      font-size: 0.95rem;
+    }
+    tbody td {
+      padding: 10px;
+      border-top: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.08);
+    }
+    tbody tr:nth-child(even) td { background: rgba(255,255,255,0.11); }
+    .round-input {
+      width: 90px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .round-title {
+      font-weight: bold;
+      min-width: 180px;
+    }
+    .host-note {
+      font-size: 0.9rem;
+      opacity: 0.9;
+      margin-top: 8px;
+      line-height: 1.35;
+    }
+    .footer-note {
+      opacity: 0.8;
+      font-size: 0.9rem;
+      margin-top: 12px;
+    }
+    @media (max-width: 1000px) {
+      .grid { grid-template-columns: 1fr; }
+      .summary-cards { grid-template-columns: 1fr; }
+      .leader-row { grid-template-columns: 42px 64px 1fr auto; }
+      .round-input { width: 100%; }
+    }
+    /* Animated stadium display */
+    .race-panel {position:relative; overflow:hidden; background: radial-gradient(ellipse at 50% 8%,rgba(245,215,126,.22),transparent 55%), linear-gradient(170deg,#35215e,#21133a); }
+    .race-panel:before {content:"✦  ✧  ✦  ✶  ✧  ✦  ✧  ✶  ✦"; pointer-events:none; position:absolute; top:10px; left:0; width:100%; text-align:center; letter-spacing:20px; color:rgba(255,227,147,.38); animation: twinkle 3.5s ease-in-out infinite alternate; }
+    @keyframes twinkle {from{opacity:.25;transform:scale(.98)}to{opacity:1;transform:scale(1.02)}}
+    .race-header {display:flex; align-items:center; justify-content:space-between; gap:12px; position:relative; z-index:1; }
+    .race-header h2 {margin-bottom:2px;}
+    .race-hint {font-size:.88rem; opacity:.86;margin:6px 0 4px;}
+    .race-actions {display:flex; gap:8px;align-items:center;}
+    .race-actions button {width:auto;margin:0;padding:9px 12px;font-size:.88rem;white-space:nowrap;}
+    .stadium {height:clamp(320px,45vh,510px); position:relative; display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2.4vw,30px);align-items:end;padding:42px 12px 18px;}
+    .stadium:before {content:"";position:absolute;inset:50px 0 58px;z-index:0;background:repeating-linear-gradient(to top, rgba(255,255,255,.08) 0 1px,transparent 1px calc(25% - .25px));pointer-events:none;}
+    .lane {height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;position:relative;min-width:0;}
+    .tower {position:relative;width:min(92%,175px);height:calc(100% - 64px);display:flex;align-items:end;justify-content:center;}
+    .tower-bar {position:relative;width:100%;height:3%;min-height:10px;border-radius:24px 24px 12px 12px;background:linear-gradient(100deg,var(--bar-darker),var(--bar),var(--bar-light));box-shadow:0 0 24px var(--glow), inset 0 3px 8px rgba(255,255,255,.45),inset -6px 0 10px rgba(0,0,0,.12);transition:height 1.65s cubic-bezier(.18,.78,.18,1);}
+    .tower-bar:after {content:"";position:absolute;inset:7px auto 9px 16%;width:13%;border-radius:24px;background:rgba(255,255,255,.25);}
+    .racer-top {position:absolute;bottom:calc(var(--bar-height,3%) - 5px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;justify-content:end;z-index:2;transition:bottom 1.65s cubic-bezier(.18,.78,.18,1);width:100%;pointer-events:none;}
+    .racer-icon {font-size:clamp(2.6rem,5.5vw,4.5rem);line-height:1.15;filter:drop-shadow(0 6px 7px rgba(0,0,0,.42));animation:bob 2.5s ease-in-out infinite;}
+    .racer-score {font-weight:900;font-size:clamp(1.1rem,2.7vw,1.9rem);color:#fff;text-shadow:0 2px 8px #24143d; background:rgba(29,17,51,.75);border:1px solid rgba(255,255,255,.3);padding:3px 12px;border-radius:30px;min-width:72px;text-align:center;}
+    @keyframes bob {0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
+    .lane:nth-child(2) .racer-icon{animation-delay:.4s}.lane:nth-child(3) .racer-icon{animation-delay:.85s}
+    .lane-name {height:54px;max-width:100%;display:flex;justify-content:center;align-items:center;text-align:center;word-break:break-word;font-size:clamp(.91rem,2.2vw,1.2rem);font-weight:800;line-height:1.1;z-index:2;}
+    .winner-tag {position:absolute;top:4px;z-index:4;font-weight:900;font-size:.88rem;color:#ffe48b;text-shadow:0 2px 8px #2d1645;transition:opacity .3s;}
+    .lane.leader .racer-icon {filter:drop-shadow(0 0 15px rgba(255,236,119,.75));}
+    .race-panel.celebrate {animation:popGlow 1.1s ease-out;}
+    @keyframes popGlow {0%{box-shadow:0 0 0 rgba(255,225,87,0)}35%{box-shadow:0 0 55px rgba(255,225,87,.7)}100%{box-shadow:var(--shadow)}}
+    .burst {position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:8;}
+    .confetti {position:absolute;top:-30px;width:9px;height:18px;border-radius:2px;background:var(--c);left:var(--x);animation:confettiFall var(--d) ease-in forwards;animation-delay:var(--delay);}
+    @keyframes confettiFall {to{transform:translate(var(--drift),590px) rotate(920deg);opacity:0}}
+    .score-pop {animation:scorePulse .75s ease-in-out;}
+    @keyframes scorePulse {50%{transform:scale(1.2);background:rgba(255,215,110,.6)}}
+    .tv-mode .grid {grid-template-columns:1fr;}
+    .tv-mode .grid > .panel:first-child,.tv-mode .summary-cards,.tv-mode #scoresPanel {display:none;}
+    .tv-mode .wrap {max-width:1500px;}
+    .tv-mode .stadium {height: min(68vh,740px);}
+    .tv-mode .racer-icon {font-size:clamp(3.4rem,7vw,6.5rem)}
+    .tv-mode .race-header h2 {font-size:2rem;}
+    .tv-mode .lane-name {font-size:clamp(1.1rem,3vw,1.8rem)}
+    .tv-mode .leaderboard {grid-template-columns:repeat(auto-fit,minmax(210px,1fr));}
+    .tv-mode .leader-row {grid-template-columns:1fr;text-align:center;justify-items:center;gap:4px;}
+    .tv-mode .leader-row .points {font-size:2rem;}
+    .stadium-scroller,.table-scroll {overflow-x:auto;max-width:100%;}
+    .stadium {grid-template-columns:repeat(var(--team-count,3),minmax(105px,1fr));min-width:var(--stadium-width,100%);}
+    .table-scroll table {min-width:600px;}
+    .team-remove {font-size:.82rem;padding:7px 11px;width:auto;margin-top:10px;background:rgba(255,195,195,.95);}
+    .tv-mode .stadium {height:min(68vh,740px);}
+    @media (max-width:750px) { .race-header {flex-wrap:wrap;} .race-actions {flex-wrap:wrap;} }
+
+    @media(max-width:640px){.race-header{flex-wrap:wrap}.race-actions{width:100%;justify-content:space-between}.stadium{padding-left:0;padding-right:0;height:360px}.tower{width:94%}.racer-score{min-width:50px;padding:3px 6px}.winner-tag{font-size:.65rem}.tv-mode .leaderboard{grid-template-columns:1fr}}
+    @media(prefers-reduced-motion:reduce){.racer-icon,.race-panel:before{animation:none}.tower-bar,.racer-top{transition-duration:.1s}.confetti{display:none}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>🐮 Hoo's Winning?</h1>
+    <div class="subtitle">Start with three teams, add more whenever you like. ✨ Watch their mascots climb!</div>
+
+    <div class="grid">
+      <div class="panel">
+        <h2>Team Setup</h2>
+        <div id="teamSetup"></div>
+        <button id="addTeamBtn" class="secondary">＋ Add another team</button>
+        <div class="button-row">
+          <button id="addRoundBtn">+ Add round</button>
+          <button class="secondary" id="resetScoresBtn">Reset scores</button>
+        </div>
+        <div class="button-row single">
+          <button class="secondary" id="fullResetBtn">Full reset</button>
+        </div>
+        <div class="host-note">
+          <strong>How it works:</strong> Add a new round when you need one, then type each team's score for that round. Totals and ranking update automatically.
+        </div>
+      </div>
+
+      <div class="content-panel">
+        <div class="summary-cards">
+          <div class="summary">
+            <div>Total rounds</div>
+            <div class="big" id="totalRounds">0</div>
+          </div>
+          <div class="summary">
+            <div>Highest score</div>
+            <div class="big" id="highestScore">0</div>
+          </div>
+          <div class="summary">
+            <div>Current leader</div>
+            <div class="big" id="currentLeader">—</div>
+          </div>
+        </div>
+
+        <div class="panel race-panel" id="racePanel">
+          <div class="race-header">
+            <div><h2>🏁 The Great Quiz Climb!</h2><div class="race-hint">More points = higher climb. Watch the mascots race to the top!</div></div>
+            <div class="race-actions"><button class="secondary" id="replayAnimBtn">↻ Replay animation</button><button id="tvModeBtn">📺 TV mode</button></div>
+          </div>
+          <div class="stadium-scroller"><div class="stadium" id="stadium" aria-label="Animated scores for every team"></div></div>
+          <div class="burst" id="burst" aria-hidden="true"></div>
+        </div>
+
+        <div class="panel">
+          <h2>Leaderboard</h2>
+          <div class="leaderboard" id="leaderboard"></div>
+        </div>
+
+        <div class="panel" id="scoresPanel">
+          <h2>Round-by-Round Scores</h2>
+          <div class="table-scroll"><table>
+            <thead>
+              <tr>
+                <th>Round</th>
+                <!-- Dynamic team score columns -->
+              </tr>
+            </thead>
+            <tbody id="roundTableBody"></tbody>
+          </table></div>
+          <div class="footer-note">Scores save automatically in this browser.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const ICONS = [
+  '🐮','🎉','🥳','🪩','🤓','👑','💃','🕺','🐄','🐥','🦆','🐸','🦄','🐧','🐙','🐢',
+  '🐻','🦊','🐼','🐨','🦁','🐰','🐳','🐝','🍕','🧀','🧁','🍩','🍿','🌈','⭐','🔥',
+  '🎈','🎤','🎸','🎯','🧠','🎲','🚀','🏆','🍀','❄️','🍾','🎆','💎','👓','🪿','🦙'
+];
+
+const DEFAULT_STATE = {
+  teams: [
+    { name: 'Team 1', icon: '🐮' },
+    { name: 'Team 2', icon: '🪩' },
+    { name: 'Team 3', icon: '👑' }
+  ],
+  rounds: []
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('hcQuizScoreboard3'));
+    if (saved && Array.isArray(saved.teams) && Array.isArray(saved.rounds)) {
+      while (saved.teams.length < 3) saved.teams.push({ name: `Team ${saved.teams.length+1}`, icon: ICONS[saved.teams.length] || '🐮' });
+      saved.teams = saved.teams.slice(0,15);
+      saved.rounds.forEach(r => { if(!Array.isArray(r.scores)) r.scores=[]; while(r.scores.length<saved.teams.length) r.scores.push(0); r.scores=r.scores.slice(0,saved.teams.length); });
+      return saved;
+    }
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+
+function saveState() {
+  localStorage.setItem('hcQuizScoreboard3', JSON.stringify(state));
+}
+
+function calculateTotals() {
+  const totals = Array(state.teams.length).fill(0);
+  state.rounds.forEach(r => {
+    for (let i=0;i<state.teams.length;i++) totals[i] += Number(r.scores[i] || 0);
+  });
+  return totals;
+}
+
+function renderTeamSetup() {
+  const wrap = document.getElementById('teamSetup');
+  wrap.innerHTML = '';
+  state.teams.forEach((team, i) => {
+    const card = document.createElement('div');
+    card.className = 'team-card';
+    card.innerHTML = `
+      <div class="team-top">
+        <div class="icon-box" id="iconPreview${i}">${team.icon}</div>
+        <div>
+          <label for="teamName${i}">Team ${i+1} name</label>
+          <input id="teamName${i}" value="${escapeHtml(team.name)}" />
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <label for="teamIcon${i}">Choose icon</label>
+        <select id="teamIcon${i}">${ICONS.map(icon => `<option value="${icon}" ${icon===team.icon?'selected':''}>${icon} ${icon}</option>`).join('')}</select>
+      </div>
+      ${state.teams.length>2 ? `<button class="team-remove" data-remove="${i}">Remove team</button>` : ''}
+    `;
+    wrap.appendChild(card);
+    const remove = card.querySelector('[data-remove]');
+    if (remove) remove.addEventListener('click', () => removeTeam(i));
+
+    card.querySelector(`#teamName${i}`).addEventListener('input', e => {
+      state.teams[i].name = e.target.value || `Team ${i+1}`;
+      saveState();
+      renderHeaders();
+      renderLeaderboard();
+      renderSummary();
+    });
+    card.querySelector(`#teamIcon${i}`).addEventListener('change', e => {
+      state.teams[i].icon = e.target.value;
+      card.querySelector(`#iconPreview${i}`).textContent = e.target.value;
+      saveState();
+      renderLeaderboard();
+      renderHeaders();
+      renderSummary();
+    });
+  });
+}
+
+function renderHeaders() {
+  const tr = document.querySelector('#scoresPanel thead tr');
+  tr.innerHTML = '<th>Round</th>';
+  state.teams.forEach(team => {
+    const th = document.createElement('th');
+    th.textContent = `${team.icon} ${team.name}`;
+    tr.appendChild(th);
+  });
+}
+
+function renderRaceLanes() {
+  const stadium = document.getElementById('stadium');
+  const colors = [
+    ['#f5a0d6','#c850aa','#ffe2f6'],['#72ddf1','#219cc2','#d6fbff'],
+    ['#ffdb78','#d69a29','#fff4c5'],['#a7edb7','#39a66b','#e1ffe9'],
+    ['#cbb2ff','#8262d3','#f0e6ff'],['#ff9c8d','#e56559','#ffded4'],
+    ['#9ff1e4','#3aa99a','#dcfff9'],['#f7aaed','#ad48a4','#ffe6fb']
+  ];
+  stadium.style.setProperty('--team-count',state.teams.length);
+  stadium.style.setProperty('--stadium-width',`${Math.max(100,state.teams.length*135)}px`);
+  stadium.innerHTML = '';
+  state.teams.forEach((team,i) => {
+    const [bar,darker,light]=colors[i%colors.length];
+    const lane=document.createElement('div');
+    lane.className='lane';lane.id=`lane${i}`;
+    lane.style.cssText=`--bar:${bar};--bar-darker:${darker};--bar-light:${light};--glow:${darker}77`;
+    lane.innerHTML=`<div class="winner-tag" id="leaderTag${i}"></div><div class="tower"><div class="tower-bar" id="bar${i}"></div><div class="racer-top" id="top${i}"><div class="racer-score" id="raceScore${i}">0</div><div class="racer-icon" id="raceIcon${i}"></div></div></div><div class="lane-name" id="raceName${i}"></div>`;
+    stadium.appendChild(lane);
+  });
+  previousTotals=null;
+  previousLeader=-1;
+  animationJobs.forEach(id=>{if(id!==null) cancelAnimationFrame(id);});
+  animationJobs=Array(state.teams.length).fill(null);
+}
+
+function addTeam() {
+  if(state.teams.length>=15) { alert('The scoreboard supports up to 15 teams.');return; }
+  const i=state.teams.length;
+  state.teams.push({name:`Team ${i+1}`,icon:ICONS[(i*7+3)%ICONS.length]});
+  state.rounds.forEach(r=>r.scores.push(0));
+  saveState();renderAll();
+}
+
+function removeTeam(i) {
+  if(state.teams.length<=2) return;
+  if(!confirm(`Remove ${state.teams[i].name} and its scores?`)) return;
+  state.teams.splice(i,1);
+  state.rounds.forEach(r=>r.scores.splice(i,1));
+  saveState();renderAll();
+}
+
+function renderRounds() {
+  const body = document.getElementById('roundTableBody');
+  body.innerHTML = '';
+
+  state.rounds.forEach((round, roundIndex) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>
+        <input value="${escapeHtml(round.name)}" class="round-title" data-round-name="${roundIndex}" />
+      </td>
+      ${state.teams.map((team,i) => `
+        <td>
+          <input type="number" class="round-input" data-round-index="${roundIndex}" data-team-index="${i}" value="${round.scores[i] ?? 0}" />
+        </td>
+      `).join('')}
+    `;
+    body.appendChild(tr);
+  });
+
+  body.querySelectorAll('[data-round-name]').forEach(input => {
+    input.addEventListener('input', e => {
+      const idx = Number(e.target.getAttribute('data-round-name'));
+      state.rounds[idx].name = e.target.value || `Round ${idx+1}`;
+      saveState();
+    });
+  });
+
+  body.querySelectorAll('.round-input').forEach(input => {
+    input.addEventListener('input', e => {
+      const roundIndex = Number(e.target.dataset.roundIndex);
+      const teamIndex = Number(e.target.dataset.teamIndex);
+      const val = Number(e.target.value || 0);
+      state.rounds[roundIndex].scores[teamIndex] = val;
+      saveState();
+      renderLeaderboard();
+      renderSummary();
+    });
+  });
+}
+
+let previousTotals = null;
+let previousLeader = -1;
+let animationJobs = [];
+function confettiBurst() {
+  const container = document.getElementById('burst');
+  container.innerHTML = '';
+  const colors = ['#ffda78','#ff80cc','#8feafa','#bcffbc','#ffffff'];
+  for (let i=0;i<42;i++) {
+    const piece = document.createElement('span');
+    piece.className = 'confetti';
+    piece.style.setProperty('--x', `${Math.random()*100}%`);
+    piece.style.setProperty('--c',colors[i%colors.length]);
+    piece.style.setProperty('--d', `${2.2+Math.random()*2}s`);
+    piece.style.setProperty('--delay',`${Math.random()*.5}s`);
+    piece.style.setProperty('--drift',`${(Math.random()-.5)*180}px`);
+    container.appendChild(piece);
+  }
+  setTimeout(()=>container.replaceChildren(),5300);
+}
+function animateNumber(i, oldValue, newValue) {
+  if (animationJobs[i]!==null) cancelAnimationFrame(animationJobs[i]);
+  const el = document.getElementById(`raceScore${i}`);
+  if (oldValue===newValue) { el.textContent = newValue; return; }
+  const start = performance.now(), duration=1250;
+  el.classList.remove('score-pop');
+  void el.offsetWidth;
+  el.classList.add('score-pop');
+  function tick(now) {
+    const t=Math.min(1,(now-start)/duration);
+    const ease=1-Math.pow(1-t,3);
+    el.textContent = Math.round(oldValue+(newValue-oldValue)*ease);
+    animationJobs[i] = t<1 ? requestAnimationFrame(tick) : null;
+  }
+  animationJobs[i]=requestAnimationFrame(tick);
+}
+function updateRaceChart() {
+  const totals=calculateTotals();
+  const max=Math.max(1,...totals.map(v=>Math.max(0,v)));
+  const chartMax=Math.max(10,Math.ceil(max/10)*10);
+  const topScore=Math.max(...totals);
+  const tied=totals.filter(x=>x===topScore).length>1;
+  const leader=(state.rounds.length && !tied)?totals.indexOf(topScore):-1;
+  state.teams.forEach((team,i)=>{
+    const total=totals[i];
+    const h=Math.max(3,Math.max(0,total)/chartMax*72);
+    const top=document.getElementById(`top${i}`);
+    const bar=document.getElementById(`bar${i}`);
+    const lane=document.getElementById(`lane${i}`);
+    bar.style.height=h+'%';
+    top.style.setProperty('--bar-height',h+'%');
+    document.getElementById(`raceIcon${i}`).textContent=team.icon;
+    document.getElementById(`raceName${i}`).textContent=team.name;
+    document.getElementById(`leaderTag${i}`).textContent=leader===i?'👑 IN THE LEAD!':'';
+    lane.classList.toggle('leader',leader===i);
+    animateNumber(i,previousTotals ? previousTotals[i] : total,total);
+  });
+  if (previousTotals && leader!==-1 && previousLeader!==leader) {
+    const panel=document.getElementById('racePanel');
+    panel.classList.remove('celebrate');void panel.offsetWidth;panel.classList.add('celebrate');
+    confettiBurst();
+  }
+  previousTotals=totals.slice();previousLeader=leader;
+}
+function renderLeaderboard() {
+  const totals = calculateTotals();
+  const ranked = state.teams.map((team, i) => ({
+    ...team,
+    total: totals[i],
+    index: i
+  })).sort((a,b) => b.total - a.total || a.name.localeCompare(b.name));
+
+  const lb = document.getElementById('leaderboard');
+  lb.innerHTML = '';
+
+  ranked.forEach((team, idx) => {
+    const row = document.createElement('div');
+    row.className = 'leader-row';
+    row.innerHTML = `
+      <div class="rank">${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx===2 ? '🥉' : `#${idx+1}`}</div>
+      <div class="leader-icon">${team.icon}</div>
+      <div>
+        <div style="font-size:1.2rem;font-weight:bold;">${escapeHtml(team.name)}</div>
+        <div style="opacity:.85;">Team ${team.index + 1}</div>
+      </div>
+      <div class="points">${team.total} pts</div>
+    `;
+    lb.appendChild(row);
+  });
+  updateRaceChart();
+}
+
+function renderSummary() {
+  const totals = calculateTotals();
+  const max = Math.max(...totals, 0);
+  const rounds = state.rounds.length;
+  document.getElementById('totalRounds').textContent = rounds;
+  document.getElementById('highestScore').textContent = max;
+  const winnerIndex = totals.indexOf(max);
+  const tied = totals.filter(x=>x===max).length>1;
+  const leaderName = rounds === 0 && max === 0 ? '—' : tied ? '🤝 Tied lead' : `${state.teams[winnerIndex].icon} ${state.teams[winnerIndex].name}`;
+  document.getElementById('currentLeader').textContent = leaderName;
+}
+
+function addRound() {
+  state.rounds.push({
+    name: `Round ${state.rounds.length + 1}`,
+    scores: Array(state.teams.length).fill(0)
+  });
+  saveState();
+  renderRounds();
+  renderSummary();
+}
+
+function resetScores() {
+  if (!confirm('Reset all scores but keep the team names and icons?')) return;
+  state.rounds = [];
+  saveState();
+  renderRounds();
+  renderLeaderboard();
+  renderSummary();
+}
+
+function fullReset() {
+  if (!confirm('Full reset? This will clear teams, icons and all scores.')) return;
+  state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  saveState();
+  renderAll();
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderAll() {
+  renderTeamSetup();
+  renderRaceLanes();
+  renderHeaders();
+  renderRounds();
+  renderLeaderboard();
+  renderSummary();
+}
+
+document.getElementById('addTeamBtn').addEventListener('click', addTeam);
+document.getElementById('addRoundBtn').addEventListener('click', addRound);
+document.getElementById('resetScoresBtn').addEventListener('click', resetScores);
+document.getElementById('fullResetBtn').addEventListener('click', fullReset);
+document.getElementById('replayAnimBtn').addEventListener('click',()=>{
+  for(let i=0;i<state.teams.length;i++) {
+    document.getElementById(`bar${i}`).style.transition='none';
+    document.getElementById(`top${i}`).style.transition='none';
+    document.getElementById(`bar${i}`).style.height='3%';
+    document.getElementById(`top${i}`).style.setProperty('--bar-height','3%');
+  }
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    for(let i=0;i<state.teams.length;i++) {
+      document.getElementById(`bar${i}`).style.transition='';
+      document.getElementById(`top${i}`).style.transition='';
+    }
+    updateRaceChart();confettiBurst();
+  }));
+});
+document.getElementById('tvModeBtn').addEventListener('click',()=>{
+  const active=document.body.classList.toggle('tv-mode');
+  document.getElementById('tvModeBtn').textContent=active?'✕ Exit TV mode':'📺 TV mode';
+});
+
+renderAll();
+</script>
+</body>
+</html>
